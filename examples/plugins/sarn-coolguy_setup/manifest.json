@@ -1,0 +1,9 @@
+﻿{
+	"name": "coolguy_setup",
+	"version_number": "1.0.0",
+	"website_url": "https://github.com/return-of-modding/ReturnOfModding",
+	"description": "Test fellow.",
+	"dependencies": [
+		"ReturnOfModding-ReturnOfModding-1.0.0"
+	]
+}
