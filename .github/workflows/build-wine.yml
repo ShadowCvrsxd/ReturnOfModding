@@ -23,13 +23,10 @@ jobs:
       - name: Configure CMake (MinGW cross-compile)
         run: |
           cmake -S . -B build \
-            -DCMAKE_SYSTEM_NAME=Windows \
             -DCMAKE_SYSTEM_PROCESSOR=AMD64 \
             -DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc \
             -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-g++ \
             -DCMAKE_RC_COMPILER=x86_64-w64-mingw32-windres \
-            -DCMAKE_CXX_FLAGS="-isystem /usr/x86_64-w64-mingw32/include" \
-            -DCMAKE_C_FLAGS="-isystem /usr/x86_64-w64-mingw32/include" \
             -DCMAKE_BUILD_TYPE=Release \
             -DFINAL=ON
 
