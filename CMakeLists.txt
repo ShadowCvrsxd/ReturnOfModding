@@ -37,16 +37,9 @@ endif()
 
 add_library(ReturnOfModding MODULE "${SRC_MAIN}")
 
-# MinGW cross-compile: Windows headers + stdlib includes
+# MinGW cross-compile: Windows headers + stdlib includes (applies to all targets incl. submodules)
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(ReturnOfModding PRIVATE
-        -I/usr/x86_64-w64-mingw32/include
-        -include cstring
-        -include cstdio
-        -include algorithm
-        -include cstdint
-        -include iterator
-    )
+    add_compile_options(-I/usr/x86_64-w64-mingw32/include)
 endif()
 
 source_group(TREE ${SRC_DIR} PREFIX "src" FILES ${SRC_MAIN})
