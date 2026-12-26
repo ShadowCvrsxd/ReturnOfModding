@@ -6,42 +6,16 @@ project(ReturnOfModding CXX C ASM_MASM)
 
 set(SRC_DIR "${PROJECT_SOURCE_DIR}/src")
 
-# Fetch modules
-message("\nFetching modules")
-include(cmake_scripts/git.cmake)
-include(cmake_scripts/rom.cmake)
-
-message(STATUS "ReturnOfModding")
-file(GLOB_RECURSE SRC_MAIN
-    "${SRC_DIR}/**.hpp"
-    "${SRC_DIR}/**.h"
-    "${SRC_DIR}/**.cpp"
-    "${SRC_DIR}/**.cc"
-    "${SRC_DIR}/**.cxx"
-    "${SRC_DIR}/**.asm"
-    "${SRC_DIR}/**.def"
-    "${SRC_DIR}/**.rc"
-)
-
-# Exclude gui/ (depends on D3D11/DXGI — incompatible with WineD3D/OpenGL)
-file(GLOB SRC_GUI_EXCLUDE "${SRC_DIR}/gui/**")
-list(REMOVE_ITEM SRC_MAIN ${SRC_GUI_EXCLUDE})
-
 # MinGW cross-compile: Windows headers BEFORE FetchContent (applies to all submodule targets too)
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -I/usr/x86_64-w64-mingw32/include")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -I/usr/x86_64-w64-mingw32/include -fpermissive")
 endif()
 
-add_compile_options("$<$<C_COMPILER_ID:MSVC>:/bigobj>")
-add_compile_options("$<$<C_COMPILER_ID:MSVC>:/utf-8>")
-add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
-
-if (FINAL)
-    add_compile_definitions(FINAL)
-endif()
-
-add_library(ReturnOfModding MODULE "${SRC_MAIN}")
+# Fetch modules
+message("\nFetching modules")
+include(cmake_scripts/git.cmake)
+include(cmake_scripts/rom.cmake)
 
 # Remove -include flags from all targets (they break the linker as separate input files)
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
@@ -59,6 +33,32 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         endif()
     endforeach()
 endif()
+
+message(STATUS "ReturnOfModding")
+file(GLOB_RECURSE SRC_MAIN
+    "${SRC_DIR}/**.hpp"
+    "${SRC_DIR}/**.h"
+    "${SRC_DIR}/**.cpp"
+    "${SRC_DIR}/**.cc"
+    "${SRC_DIR}/**.cxx"
+    "${SRC_DIR}/**.asm"
+    "${SRC_DIR}/**.def"
+    "${SRC_DIR}/**.rc"
+)
+
+# Exclude gui/ (depends on D3D11/DXGI — incompatible with WineD3D/OpenGL)
+file(GLOB SRC_GUI_EXCLUDE "${SRC_DIR}/gui/**")
+list(REMOVE_ITEM SRC_MAIN ${SRC_GUI_EXCLUDE})
+
+add_compile_options("$<$<C_COMPILER_ID:MSVC>:/bigobj>")
+add_compile_options("$<$<C_COMPILER_ID:MSVC>:/utf-8>")
+add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
+
+if (FINAL)
+    add_compile_definitions(FINAL)
+endif()
+
+add_library(ReturnOfModding MODULE "${SRC_MAIN}")
 
 source_group(TREE ${SRC_DIR} PREFIX "src" FILES ${SRC_MAIN})
 
