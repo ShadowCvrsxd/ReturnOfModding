@@ -15,16 +15,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install MinGW + CMake
+      - name: Install MinGW + CMake + Clang
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq mingw-w64 cmake git
+          sudo apt-get install -y -qq mingw-w64 cmake git clang
 
-      - name: Configure CMake (MinGW cross-compile)
+      - name: Configure CMake (MinGW cross-compile with Clang)
         run: |
           cmake -S . -B build \
-            -DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc \
-            -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-g++ \
+            -DCMAKE_C_COMPILER=x86_64-w64-mingw32-clang \
+            -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-clang++ \
             -DCMAKE_RC_COMPILER=x86_64-w64-mingw32-windres \
             -DCMAKE_BUILD_TYPE=Release \
             -DFINAL=ON \
