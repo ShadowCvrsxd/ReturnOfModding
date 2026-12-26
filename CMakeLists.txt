@@ -37,12 +37,16 @@ endif()
 
 add_library(ReturnOfModding MODULE "${SRC_MAIN}")
 
-set_property(GLOBAL PROPERTY USE_FOLDERS ON)
-set_property(TARGET ReturnOfModding PROPERTY CXX_STANDARD 23)
-
-# Workaround: missing includes in source files (compiler-only, not linker)
+# MinGW cross-compile: Windows headers + stdlib includes
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(ReturnOfModding PRIVATE -include cstring -include cstdio -include algorithm -include cstdint -include iterator)
+    target_compile_options(ReturnOfModding PRIVATE
+        -I/usr/x86_64-w64-mingw32/include
+        -include cstring
+        -include cstdio
+        -include algorithm
+        -include cstdint
+        -include iterator
+    )
 endif()
 
 source_group(TREE ${SRC_DIR} PREFIX "src" FILES ${SRC_MAIN})
