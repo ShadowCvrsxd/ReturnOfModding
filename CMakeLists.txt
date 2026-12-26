@@ -33,7 +33,7 @@ add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
 
 # Workaround: missing includes in source files (compiler-only, not linker)
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    add_compile_options(-include cstring -include cstdio -include algorithm -include cstdint -include iterator)
+    target_compile_options(ReturnOfModding PRIVATE -include cstring -include cstdio -include algorithm -include cstdint -include iterator)
 endif()
 
 if (FINAL)
