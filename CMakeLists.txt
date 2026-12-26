@@ -27,6 +27,11 @@ file(GLOB_RECURSE SRC_MAIN
 file(GLOB SRC_GUI_EXCLUDE "${SRC_DIR}/gui/**")
 list(REMOVE_ITEM SRC_MAIN ${SRC_GUI_EXCLUDE})
 
+# MinGW cross-compile: Windows headers (must be set BEFORE FetchContent so submodules get it too)
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    add_compile_options(-I/usr/x86_64-w64-mingw32/include)
+endif()
+
 add_compile_options("$<$<C_COMPILER_ID:MSVC>:/bigobj>")
 add_compile_options("$<$<C_COMPILER_ID:MSVC>:/utf-8>")
 add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
@@ -37,9 +42,18 @@ endif()
 
 add_library(ReturnOfModding MODULE "${SRC_MAIN}")
 
-# MinGW cross-compile: Windows headers + stdlib includes (applies to all targets incl. submodules)
+# Remove -include flags from all targets (they break the linker when CMake passes them as separate input files)
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    add_compile_options(-I/usr/x86_64-w64-mingw32/include)
+    get_property(_all_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(_target IN LISTS _all_targets)
+        get_property(_opts TARGET ${_target} PROPERTY COMPILE_OPTIONS)
+        foreach(_opt IN LISTS _opts)
+            if (_opt MATCHES "^-include")
+                set_property(TARGET ${_target} PROPERTY COMPILE_OPTIONS "")
+                break()
+            endif()
+        endforeach()
+    endforeach()
 endif()
 
 source_group(TREE ${SRC_DIR} PREFIX "src" FILES ${SRC_MAIN})
