@@ -25,7 +25,6 @@ jobs:
           cmake -S . -B build \
             -DCMAKE_SYSTEM_NAME=Windows \
             -DCMAKE_SYSTEM_PROCESSOR=AMD64 \
-            -DCMAKE_SYSROOT=/usr/x86_64-w64-mingw32 \
             -DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc \
             -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-g++ \
             -DCMAKE_RC_COMPILER=x86_64-w64-mingw32-windres \
