@@ -31,11 +31,6 @@ add_compile_options("$<$<C_COMPILER_ID:MSVC>:/bigobj>")
 add_compile_options("$<$<C_COMPILER_ID:MSVC>:/utf-8>")
 add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
 
-# Workaround: missing includes in source files (compiler-only, not linker)
-if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(ReturnOfModding PRIVATE -include cstring -include cstdio -include algorithm -include cstdint -include iterator)
-endif()
-
 if (FINAL)
     add_compile_definitions(FINAL)
 endif()
@@ -44,6 +39,11 @@ add_library(ReturnOfModding MODULE "${SRC_MAIN}")
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 set_property(TARGET ReturnOfModding PROPERTY CXX_STANDARD 23)
+
+# Workaround: missing includes in source files (compiler-only, not linker)
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(ReturnOfModding PRIVATE -include cstring -include cstdio -include algorithm -include cstdint -include iterator)
+endif()
 
 source_group(TREE ${SRC_DIR} PREFIX "src" FILES ${SRC_MAIN})
 
