@@ -10,7 +10,7 @@ add_compile_definitions(
 FetchContent_Declare(
 	rom
 	GIT_REPOSITORY https://github.com/ShadowCvrsxd/ReturnOfModdingBase.git
-	GIT_TAG 6d2d664
+	GIT_TAG ce22d90
 )
 FetchContent_MakeAvailable(rom)
 
