@@ -33,7 +33,7 @@ jobs:
 
       - name: Build version.dll
         run: |
-          cmake --build build --config Release --target ReturnOfModding -j$(nproc)
+          cmake --build build --config Release --target ReturnOfModding -j1
 
       - name: Upload version.dll artifact
         uses: actions/upload-artifact@v4
