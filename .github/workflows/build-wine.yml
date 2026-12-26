@@ -28,8 +28,7 @@ jobs:
             -DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc \
             -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-g++ \
             -DCMAKE_RC_COMPILER=x86_64-w64-mingw32-windres \
-            -DCMAKE_CXX_FLAGS="-isystem /usr/x86_64-w64-mingw32/include" \
-            -DCMAKE_C_FLAGS="-isystem /usr/x86_64-w64-mingw32/include" \
+            -DCMAKE_SYSROOT=/usr/x86_64-w64-mingw32 \
             -DCMAKE_BUILD_TYPE=Release \
             -DFINAL=ON
 
