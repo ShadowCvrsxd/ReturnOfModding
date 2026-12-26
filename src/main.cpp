@@ -1,6 +1,4 @@
 #include "config/config.hpp"
-#include "gui/gui.hpp"
-#include "gui/renderer.hpp"
 #include "hooks/hooking.hpp"
 #include "logger/exception_handler.hpp"
 #include "lua/lua_manager.hpp"

@@ -23,9 +23,18 @@ file(GLOB_RECURSE SRC_MAIN
     "${SRC_DIR}/**.rc"
 )
 
-add_compile_options(/bigobj)
+# Exclude gui/ (depends on D3D11/DXGI — incompatible with WineD3D/OpenGL)
+file(GLOB SRC_GUI_EXCLUDE "${SRC_DIR}/gui/**")
+list(REMOVE_ITEM SRC_MAIN ${SRC_GUI_EXCLUDE})
+
+add_compile_options("$<$<C_COMPILER_ID:MSVC>:/bigobj>")
 add_compile_options("$<$<C_COMPILER_ID:MSVC>:/utf-8>")
 add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
+
+# Workaround: missing includes in source files (compiler-only, not linker)
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    add_compile_options(-include cstring -include cstdio -include algorithm -include cstdint -include iterator)
+endif()
 
 if (FINAL)
     add_compile_definitions(FINAL)
@@ -46,8 +55,10 @@ target_precompile_headers(ReturnOfModding PRIVATE "${SRC_DIR}/common.hpp")
 
 target_link_libraries(ReturnOfModding PRIVATE ReturnOfModdingBase)
 
-# Warnings as errors
-set_property(TARGET ReturnOfModding PROPERTY COMPILE_WARNING_AS_ERROR ON)
+# Warnings as errors (disabled for MinGW cross-compile)
+if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    set_property(TARGET ReturnOfModding PROPERTY COMPILE_WARNING_AS_ERROR ON)
+endif()
 
 add_compile_definitions(ReturnOfModding
     "_CRT_SECURE_NO_WARNINGS"

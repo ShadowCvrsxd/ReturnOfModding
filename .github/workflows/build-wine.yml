@@ -1,0 +1,46 @@
+name: Build version.dll for WineD3D/OpenGL
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install MinGW + CMake
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mingw-w64 cmake git
+
+      - name: Configure CMake (MinGW cross-compile)
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_SYSTEM_NAME=Windows \
+            -DCMAKE_SYSTEM_PROCESSOR=AMD64 \
+            -DCMAKE_SYSROOT=/usr/x86_64-w64-mingw32 \
+            -DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc \
+            -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-g++ \
+            -DCMAKE_C_COMPILER_WIN32=1 \
+            -DCMAKE_CXX_COMPILER_WIN32=1 \
+            -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DFINAL=ON
+
+      - name: Build version.dll
+        run: |
+          cmake --build build --config Release --target ReturnOfModding -j$(nproc)
+
+      - name: Upload version.dll artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: version-dll
+          path: build/version.dll
+          retention-days: 30

@@ -1453,88 +1453,7 @@ namespace lua::game_maker
 
 	static YYShader* shader_compiler(std::string file_path, std::string name, int id)
 	{
-		int size = MultiByteToWideChar(CP_UTF8, 0, file_path.c_str(), -1, nullptr, 0) - 1;
-		std::wstring wide_file_path(size, 0);
-		MultiByteToWideChar(CP_UTF8, 0, file_path.c_str(), -1, &wide_file_path[0], size);
-
-		std::wstring vertex_path = wide_file_path + L".vsh";
-		std::wstring pixel_path  = wide_file_path + L".fsh";
-
-
-		auto vs_model = "vs_" + shader_model;
-		auto ps_model = "ps_" + shader_model;
-
-		// https://github.com/GameMakerDiscord/gists/blob/master/HLSL_default_shader
-		D3D_SHADER_MACRO macros[] = {{"MATRIX_VIEW", "0"}, {"MATRIX_PROJECTION", "1"}, {"MATRIX_WORLD", "2"}, {"MATRIX_WORLD_VIEW", "3"}, {"MATRIX_WORLD_VIEW_PROJECTION", "4"}, {"MATRICES_MAX", "5"}, {"MAX_VS_LIGHTS", "8"}, {nullptr, nullptr}};
-
-		Microsoft::WRL::ComPtr<ID3DBlob> vertex_blob;
-		Microsoft::WRL::ComPtr<ID3DBlob> pixel_blob;
-		Microsoft::WRL::ComPtr<ID3D11ShaderReflection> vertex_reflection;
-		Microsoft::WRL::ComPtr<ID3D11ShaderReflection> pixel_reflection;
-
-		Microsoft::WRL::ComPtr<ID3DBlob> error_blob;
-		HRESULT hr;
-
-		std::string shader_last_error;
-
-#define m_try_break(_call, _text)                                                             \
-	{                                                                                         \
-		hr = _call;                                                                           \
-		if (FAILED(hr))                                                                       \
-		{                                                                                     \
-			shader_last_error = std::string(_text) + " (hresult:" + std::to_string(hr) + ")"; \
-			break;                                                                            \
-		}                                                                                     \
-	}
-		do
-		{
-			m_try_break(D3DCompileFromFile(vertex_path.c_str(),
-			                               macros,
-			                               D3D_COMPILE_STANDARD_FILE_INCLUDE,
-			                               "main",
-			                               vs_model.c_str(),
-			                               D3DCOMPILE_ENABLE_BACKWARDS_COMPATIBILITY,
-			                               0,
-			                               vertex_blob.GetAddressOf(),
-			                               error_blob.GetAddressOf());
-			            , "Vertex shader compile failed");
-			m_try_break(D3DCompileFromFile(pixel_path.c_str(),
-			                               macros,
-			                               D3D_COMPILE_STANDARD_FILE_INCLUDE,
-			                               "main",
-			                               ps_model.c_str(),
-			                               D3DCOMPILE_ENABLE_BACKWARDS_COMPATIBILITY,
-			                               0,
-			                               pixel_blob.GetAddressOf(),
-			                               error_blob.GetAddressOf()),
-			            "Pixel shader compile failed");
-
-			m_try_break(D3DReflect(vertex_blob->GetBufferPointer(),
-			                       vertex_blob->GetBufferSize(),
-			                       IID_ID3D11ShaderReflection,
-			                       (void**)vertex_reflection.GetAddressOf()),
-			            "Vertex shader reflection failed");
-
-			m_try_break(D3DReflect(pixel_blob->GetBufferPointer(),
-			                       pixel_blob->GetBufferSize(),
-			                       IID_ID3D11ShaderReflection,
-			                       (void**)pixel_reflection.GetAddressOf()),
-			            "Pixel shader reflection failed");
-
-			std::vector<char> vertexShaderRaw = YYShaderDataHeader(vertex_blob, vertex_reflection).convertToRaw();
-			std::vector<char> pixelShaderRaw  = YYShaderDataHeader(pixel_blob, pixel_reflection).convertToRaw();
-
-			YYShader* shader = new YYShader(name, id, vertexShaderRaw, pixelShaderRaw);
-
-			LOG(INFO) << "shader compile success " << name;
-			return shader;
-		} while (false);
-#undef m_try_break
-		if (error_blob)
-		{
-			shader_last_error += std::string(": ") + (const char*)error_blob->GetBufferPointer();
-		}
-		LOG(ERROR) << "shader compile failed " << name << shader_last_error;
+		LOG(WARNING) << "Shader compilation disabled for WineD3D/OpenGL compatibility. Skipping shader: " << name;
 		return nullptr;
 	}
 
@@ -1711,33 +1630,8 @@ namespace lua::game_maker
 
 		LOG(INFO) << "inputLayoutCount" << native_shader->inputLayoutCount;
 
-		Microsoft::WRL::ComPtr<ID3DBlob> disassembly;
-		HRESULT hr = D3DDisassemble(native_shader->vertexHeader->shader_data,
-		                            native_shader->vertexHeader->shader_size,
-		                            D3D_DISASM_ENABLE_INSTRUCTION_OFFSET | D3D_DISASM_ENABLE_INSTRUCTION_CYCLE,
-		                            nullptr,
-		                            disassembly.GetAddressOf());
-		if (FAILED(hr))
-		{
-			LOG(ERROR) << "Failed to disassemble shader.";
-		}
-		else
-		{
-			LOG(INFO) << "Vertex Disassembly: \n" << (char*)(disassembly->GetBufferPointer());
-		}
-		hr = D3DDisassemble(native_shader->pixelHeader->shader_data,
-		                    native_shader->pixelHeader->shader_size,
-		                    D3D_DISASM_ENABLE_INSTRUCTION_OFFSET | D3D_DISASM_ENABLE_INSTRUCTION_CYCLE,
-		                    nullptr,
-		                    disassembly.GetAddressOf());
-		if (FAILED(hr))
-		{
-			LOG(ERROR) << "Failed to disassemble shader.";
-		}
-		else
-		{
-			LOG(INFO) << "Pixel Disassembly: \n" << (char*)(disassembly->GetBufferPointer());
-		}
+		// Shader disassembly disabled for WineD3D/OpenGL compatibility
+		(void)native_shader;
 	}
 
 	static void hook_backcompat_draw_sprite(RValue* a1, uintptr_t cinstance_self, CInstance* a3, __int64 a4, RValue* a5)

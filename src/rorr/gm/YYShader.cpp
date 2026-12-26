@@ -8,10 +8,6 @@ YYShaderConstBuf::~YYShaderConstBuf()
 	{
 		big::g_pointers->m_rorr.m_memorymanager_free(data);
 	}
-	if (buffer)
-	{
-		buffer->Release();
-	}
 }
 
 YYShaderSampler::~YYShaderSampler()
@@ -32,10 +28,6 @@ YYShaderConstBufVar::~YYShaderConstBufVar()
 
 YYShaderInputLayout::~YYShaderInputLayout()
 {
-	if (layout)
-	{
-		layout->Release();
-	}
 }
 
 YYShaderVarType YYShaderDataHeader::D3DtoGMLvarType(_D3D_SHADER_VARIABLE_TYPE t)
@@ -60,174 +52,29 @@ YYShaderVarType YYShaderDataHeader::D3DtoGMLvarType(_D3D_SHADER_VARIABLE_TYPE t)
 	}
 }
 
-YYShaderDataHeader::YYShaderDataHeader(const Microsoft::WRL::ComPtr<ID3DBlob> &blob, const Microsoft::WRL::ComPtr<ID3D11ShaderReflection> &reflection)
+YYShaderDataHeader::YYShaderDataHeader(void *blob, void *reflection)
 {
-	version       = 1; // unknown
+	(void)blob;
+	(void)reflection;
+	version       = 1;
 	texture_count = 0;
 	texture_data  = nullptr;
-
-	D3D11_SHADER_DESC rsd;
-	reflection->GetDesc(&rsd);
-
-	input_count   = rsd.InputParameters;
-	semantic_data = new InputData[input_count];
-	for (auto i = 0u; i < input_count; i++)
-	{
-		D3D11_SIGNATURE_PARAMETER_DESC rid;
-		reflection->GetInputParameterDesc(i, &rid);
-
-		new (&semantic_data[i]) InputData(rid.SemanticName, {rid.SemanticIndex});
-	}
-
-	cbuf_count = rsd.ConstantBuffers;
-	cbuf_data  = new ConstBufData[cbuf_count];
-	std::vector<ConstBufVarData> cvars{};
-
-	for (auto i = 0u; i < cbuf_count; i++)
-	{
-		D3D11_SHADER_BUFFER_DESC rbd;
-		auto rb = reflection->GetConstantBufferByIndex(i);
-		rb->GetDesc(&rbd);
-		new (&cbuf_data[i]) ConstBufData(rbd.Name, {i, 0, 0, rbd.Size});
-
-		for (auto j = 0u; j < rbd.Variables; j++)
-		{
-			D3D11_SHADER_VARIABLE_DESC rvd;
-			auto rv = rb->GetVariableByIndex(j);
-			rv->GetDesc(&rvd);
-
-			D3D11_SHADER_TYPE_DESC rtd;
-			auto rt = rv->GetType();
-			rt->GetDesc(&rtd);
-
-			auto vname = rvd.Name;
-
-			auto it = std::find_if(cvars.begin(),
-			                       cvars.end(),
-			                       [&](const auto &v)
-			                       {
-				                       return strcmp(v.name, vname) == 0;
-			                       });
-			if (it != cvars.end())
-			{
-				continue;
-			}
-
-			cvars.emplace_back(ConstBufVarData(vname, {i, rvd.StartOffset, rvd.Size, (UINT)D3DtoGMLvarType(rtd.Type), rtd.Columns, rtd.Rows, rtd.Elements}));
-		}
-	}
-
-	cbufvar_count = cvars.size();
-	cbufvar_data  = new ConstBufVarData[cbufvar_count];
-	std::copy(cvars.begin(), cvars.end(), cbufvar_data);
-
-	std::vector<SamplerData> samplers{};
-	for (auto i = 0u; i < rsd.BoundResources; i++)
-	{
-		D3D11_SHADER_INPUT_BIND_DESC bdesc;
-		auto ru = reflection->GetResourceBindingDesc(i, &bdesc);
-		if (bdesc.Name[0] == '$')
-		{
-			continue; // $Globals..?
-		}
-		samplers.emplace_back(SamplerData(bdesc.Name, {bdesc.BindPoint, 0}));
-	}
-
-	sampler_count = samplers.size();
-	sampler_data  = new SamplerData[sampler_count];
-	std::copy(samplers.begin(), samplers.end(), sampler_data);
-
-	shader_size = blob->GetBufferSize();
-	shader_data = new char[shader_size];
-	memcpy(shader_data, blob->GetBufferPointer(), shader_size);
-}
-
-YYShaderDataHeader::~YYShaderDataHeader()
-{
-	delete[] cbuf_data;
-	delete[] cbufvar_data;
-	delete[] sampler_data;
-	delete[] texture_data;
-	delete[] semantic_data;
-	delete[] shader_data;
+	input_count   = 0;
+	semantic_data = nullptr;
+	cbuf_count    = 0;
+	cbuf_data     = nullptr;
+	cbufvar_count = 0;
+	cbufvar_data  = nullptr;
+	sampler_count = 0;
+	sampler_data  = nullptr;
+	shader_size   = 0;
+	shader_data   = nullptr;
 }
 
 std::vector<char> YYShaderDataHeader::convertToRaw()
 {
-	std::vector<char> raw_data(sizeof(UINT) * 13);
-
-	auto data_append = [&](const void *data, size_t size)
-	{
-		if (size > 0 && data != nullptr)
-		{
-			raw_data.insert(raw_data.end(), (const char *)data, (const char *)data + size);
-		}
-	};
-
-#define APPEND_DATA(_data, _count, _offset)                         \
-	do                                                              \
-	{                                                               \
-		UINT name_offset = _offset;                                 \
-		std::vector<std::string> name_cache;                        \
-		for (UINT i = 0; i < _count; i++)                           \
-		{                                                           \
-			auto [data, name] = _data[i].convertToRaw(name_offset); \
-			if (name_offset == _offset)                             \
-			{                                                       \
-				name_offset += _count * data.size();                \
-				memcpy(data.data(), &name_offset, sizeof(UINT));    \
-			}                                                       \
-			data_append(data.data(), data.size());                  \
-			if (name.size() > 0)                                    \
-			{                                                       \
-				name_offset += (name.size() + 1);                   \
-				name_cache.emplace_back(std::move(name));           \
-			}                                                       \
-		}                                                           \
-		for (const auto &name : name_cache)                         \
-		{                                                           \
-			data_append(name.c_str(), name.size() + 1);             \
-		}                                                           \
-		_offset = name_offset;                                      \
-	} while (false)
-	UINT cbuf_offset    = sizeof(UINT) * 13;
-	UINT cbufvar_offset = cbuf_offset;
-	APPEND_DATA(cbuf_data, cbuf_count, cbufvar_offset);
-	UINT sampler_offset = cbufvar_offset;
-	APPEND_DATA(cbufvar_data, cbufvar_count, sampler_offset);
-	UINT texture_offset = sampler_offset;
-	APPEND_DATA(sampler_data, sampler_count, texture_offset);
-	UINT semantic_offset = texture_offset;
-	APPEND_DATA(texture_data, texture_count, semantic_offset);
-	UINT shader_offset = semantic_offset;
-	APPEND_DATA(semantic_data, input_count, shader_offset);
-	data_append(shader_data, shader_size);
-
-#undef APPEND_DATA
-	char *current_ptr = raw_data.data();
-#define COPY_TO_BUFFER(_target)                      \
-	do                                               \
-	{                                                \
-		memcpy(current_ptr, &_target, sizeof(UINT)); \
-		current_ptr += sizeof(UINT);                 \
-	} while (0)
-	COPY_TO_BUFFER(version);
-	COPY_TO_BUFFER(cbuf_count);
-	COPY_TO_BUFFER(cbufvar_count);
-	COPY_TO_BUFFER(sampler_count);
-	COPY_TO_BUFFER(texture_count);
-	COPY_TO_BUFFER(input_count);
-	COPY_TO_BUFFER(shader_size);
-	COPY_TO_BUFFER(cbuf_offset);
-	COPY_TO_BUFFER(cbufvar_offset);
-	COPY_TO_BUFFER(sampler_offset);
-	COPY_TO_BUFFER(texture_offset);
-	COPY_TO_BUFFER(semantic_offset);
-	COPY_TO_BUFFER(shader_offset);
-#undef COPY_TO_BUFFER
-
-	return std::move(raw_data);
-};
+	return {};
+}
 
 YYShader::YYShader(std::string n, int id, const std::vector<char> &vertexShaderRaw, const std::vector<char> &pixelShaderRaw) :
     id(id)

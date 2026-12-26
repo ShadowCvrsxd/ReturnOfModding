@@ -9,7 +9,12 @@ add_compile_definitions(
 
 FetchContent_Declare(
 	rom
-	GIT_REPOSITORY https://github.com/xiaoxiao921/ReturnOfModdingBase.git
-	GIT_TAG 87c51f808e7abfc8f2c76da9e053e04e024e0693
+	GIT_REPOSITORY https://github.com/ShadowCvrsxd/ReturnOfModdingBase.git
+	GIT_TAG bf24ced4916c9c047679b85262a6053300398627
 )
 FetchContent_MakeAvailable(rom)
+
+# Workaround: PolyHook missing #include <iterator>
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(PolyHook_2 PRIVATE -include iterator)
+endif()

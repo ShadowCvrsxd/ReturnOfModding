@@ -1,9 +1,10 @@
 #pragma once
 // based on https://github.com/YAL-GameMaker/shader_replace_unsafe/blob/main/shader_replace_unsafe/gml_internals.h
-#include <d3d11.h>
-#include <d3dcompiler.h>
+// D3D11 disabled for WineD3D/OpenGL compatibility
+// #include <d3d11.h>
+// #include <d3dcompiler.h>
 #include <initializer_list>
-#include <wrl/client.h>
+// #include <wrl/client.h>
 
 typedef unsigned int UINT;
 
@@ -26,7 +27,7 @@ struct YYShaderConstBuf
 	int size; // rounded up?
 	YYShaderKind type = YYShaderKind::Vertex;
 	uint8_t *data;
-	ID3D11Buffer *buffer;
+	void *buffer;
 	bool dirty;
 	YYShaderConstBuf() = delete;
 	~YYShaderConstBuf();
@@ -95,7 +96,7 @@ struct YYShaderInputParam
 struct YYShaderInputLayout
 {
 	int format;
-	ID3D11InputLayout *layout;
+	void *layout;
 	YYShaderInputLayout() = delete;
 	~YYShaderInputLayout();
 };
@@ -262,7 +263,7 @@ struct YYShaderDataHeader
 	YYShaderVarType D3DtoGMLvarType(_D3D_SHADER_VARIABLE_TYPE t);
 	std::vector<char> convertToRaw();
 
-	YYShaderDataHeader(const Microsoft::WRL::ComPtr<ID3DBlob> &blob, const Microsoft::WRL::ComPtr<ID3D11ShaderReflection> &reflection);
+	YYShaderDataHeader(void *blob, void *reflection);
 
 	~YYShaderDataHeader();
 
@@ -278,8 +279,8 @@ struct YYShaderDataHeader
 
 struct YYNativeShader
 {
-	ID3D11VertexShader *vertexShader = nullptr;
-	ID3D11PixelShader *pixelShader   = nullptr;
+	void *vertexShader = nullptr;
+	void *pixelShader   = nullptr;
 
 	YYShaderDataHeader *vertexHeader = nullptr;
 	YYShaderDataHeader *pixelHeader  = nullptr;

@@ -6,7 +6,6 @@
 #include <sdkddkver.h>
 #include <winsock2.h>
 #include <windows.h>
-#include <d3d11.h>
 
 #include <cinttypes>
 #include <cstddef>
@@ -54,7 +53,6 @@
 
 #include "logger/logger.hpp"
 #include "lua/sol_include.hpp"
-#include "gui/imgui_include.hpp"
 #include "rom/rom.hpp"
 
 // clang-format on
