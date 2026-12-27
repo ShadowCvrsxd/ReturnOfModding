@@ -186,7 +186,7 @@ namespace big
         {
 				g_pointers->m_rorr.g_InstanceCount = ptr.add(2).rip().as<uint32_t*>();
         }}
-        >(); // don't leave a trailing comma at the end
+        ); // don't leave a trailing comma at the end
 		// clang-format on
 		return batch_and_hash;
 	}
