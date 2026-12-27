@@ -25,7 +25,7 @@ namespace big
 
 			lstrcatW(path, L"\\");
 			lstrcatW(path, dll_proxy_names[index]);
-			dll_proxies[index] = LoadLibraryW(path);
+			dll_proxies[index] = LoadLibraryExW(path, nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
 		}
 
 		return GetProcAddress(dll_proxies[index], name);
