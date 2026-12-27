@@ -236,9 +236,10 @@ namespace big
 
 		const auto rorr_batch_and_hash = pointers::get_rorr_batch();
 		const cstxpr_str rorr_batch_name{"RORR"};
-		write_to_cache_or_read_from_cache(
+		write_to_cache_or_read_from_cache<
 			rorr_pointers_layout_info::offset_of_cache_begin_field,
-			rorr_pointers_layout_info::offset_of_cache_end_field,
+			rorr_pointers_layout_info::offset_of_cache_end_field
+		>(
 			rorr_batch_name,
 			rorr_batch_and_hash.m_hash,
 			rorr_batch_and_hash.m_batch,
