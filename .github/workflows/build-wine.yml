@@ -28,6 +28,8 @@ jobs:
             -DCMAKE_RC_COMPILER=x86_64-w64-mingw32-windres \
             -DCMAKE_BUILD_TYPE=Release \
             -DFINAL=ON \
+            -DCMAKE_SYSTEM_NAME=Windows \
+            -DCMAKE_SYSTEM_PROCESSOR=x86_64 \
             -DCMAKE_C_COMPILER_TARGET=x86_64-w64-mingw32 \
             -DCMAKE_CXX_COMPILER_TARGET=x86_64-w64-mingw32 \
             -DCMAKE_C_FLAGS="--target=x86_64-w64-mingw32 -I/usr/x86_64-w64-mingw32/include -fpermissive" \
