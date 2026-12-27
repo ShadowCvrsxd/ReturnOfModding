@@ -52,5 +52,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: version-dll
-          path: build/stage/version.dll
+          path: build/**/*.dll
           retention-days: 30
