@@ -112,13 +112,9 @@ YYNativeShader::YYNativeShader(char *vertexShaderRaw, char *pixelShaderRaw, int 
 
 YYNativeShader::~YYNativeShader()
 {
-	auto safe_release = [](auto &ptr) noexcept
+	auto safe_release = [](void *&ptr) noexcept
 	{
-		if (ptr)
-		{
-			ptr->Release();
-			ptr = nullptr;
-		}
+		ptr = nullptr;
 	};
 	if (inputs)
 	{
