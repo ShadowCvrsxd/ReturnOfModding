@@ -70,8 +70,8 @@ namespace big::lua_manager_extension
 			// Example of a non local require (mod is requiring a file from another mod/package):
 			// require "ReturnOfModding-DebugToolkit/lib_debug"
 			const auto is_non_local_require = !relative_path_to_lua_or_dll.starts_with("./")
-			                                  && relative_path_to_lua_or_dll.contains('/')
-			                                  && string::split(relative_path_to_lua_or_dll, '/')[0].contains('-');
+			                                  && relative_path_to_lua_or_dll.find('/') != std::string::npos
+			                                  && string::split(relative_path_to_lua_or_dll, '/')[0].find('-') != std::string::npos;
 
 			std::string required_module_guid;
 			std::filesystem::path required_module_path;
@@ -182,7 +182,7 @@ namespace big::lua_manager_extension
 						}
 					}
 
-					if (!found_the_other_module && is_non_local_require && !full_path.contains("ReturnOfModding-GLOBAL"))
+					if (!found_the_other_module && is_non_local_require && full_path.find("ReturnOfModding-GLOBAL") == std::string::npos)
 					{
 						LOG(ERROR) << "You require'd a module called " << full_path << " but did not have a package manifest.json level dependency on it. Which lead to the owning package of that module to not be properly init yet. Expect unstable behaviors related to your dependencies.";
 					}
@@ -302,8 +302,8 @@ namespace big::lua_manager_extension
 		// Lua doesn't support unicode characters on most of its i/o apis,
 		// Fixing some of it through the usage of LoadLibraryExA and fopen
 		{
-			big::hooking::detour_hook_helper::add_now<hook_LoadLibraryExA>("hook_LoadLibraryExA", LoadLibraryExA);
-			big::hooking::detour_hook_helper::add_now<hook_fopen>("hook_fopen", fopen);
+			big::hooking::detour_hook_helper::add_now<hook_LoadLibraryExA>("hook_LoadLibraryExA", reinterpret_cast<void*>(LoadLibraryExA));
+			big::hooking::detour_hook_helper::add_now<hook_fopen>("hook_fopen", reinterpret_cast<void*>(fopen));
 		}
 
 		// https://blog.rubenwardy.com/2020/07/26/sol3-script-sandbox/
