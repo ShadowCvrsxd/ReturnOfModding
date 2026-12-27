@@ -1751,7 +1751,7 @@ namespace lua::game_maker
 		if (func_info.function_ptr)
 		{
 			const std::string hook_name = std::string("backcompat_") + name;
-			big::hooking::detour_hook_helper::add<hook_func>(hook_name, func_info.function_ptr);
+			big::hooking::detour_hook_helper::add<hook_func>(hook_name, reinterpret_cast<void*>(func_info.function_ptr));
 		}
 		else
 		{
