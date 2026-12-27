@@ -1,4 +1,5 @@
 #include "config/config.hpp"
+#include "input/hotkey.hpp"
 #include "hooks/hooking.hpp"
 #include "logger/exception_handler.hpp"
 #include "lua/lua_manager.hpp"
@@ -51,7 +52,7 @@ BOOL APIENTRY DllMain(HMODULE hmod, DWORD reason, PVOID)
 
 		// Purposely leak it, we are not unloading this module in any case.
 		{
-			auto exception_handling = new exception_handler(true, gm::triple_exception_handler);
+			auto exception_handling = new exception_handler(true, reinterpret_cast<void*>(gm::triple_exception_handler));
 
 			// SetUnhandledExceptionFilter is not working correctly it seems,
 			// sometimes it's straight up not called even on unhandled exceptions.

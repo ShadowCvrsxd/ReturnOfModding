@@ -5,7 +5,7 @@ namespace gm
 {
 	inline void fix_save(RValue* res)
 	{
-		if (!res->asString().contains("lobby_votes"))
+		if (res->asString().find("lobby_votes") == std::string::npos)
 		{
 			return;
 		}
@@ -19,7 +19,7 @@ namespace gm
 			{
 				constexpr auto difficulty_key = "d";
 
-				if (save_file.contains(lobby_vote_id) && save_file[lobby_vote_id].contains(difficulty_key))
+				if (save_file.find(lobby_vote_id) != save_file.end() && save_file[lobby_vote_id].find(difficulty_key) != save_file[lobby_vote_id].end())
 				{
 					if (save_file[lobby_vote_id][difficulty_key].is_number())
 					{
@@ -41,7 +41,7 @@ namespace gm
 
 			// Game will hard crash on char select screen if it's a non vanilla character that was last selected get saved to user save file.
 			constexpr auto last_selected_survivor_key = "survivor_choice";
-			if (save_file.contains(last_selected_survivor_key))
+			if (save_file.find(last_selected_survivor_key) != save_file.end())
 			{
 				if (save_file[last_selected_survivor_key].is_string())
 				{
