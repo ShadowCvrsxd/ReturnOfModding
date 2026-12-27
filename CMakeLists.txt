@@ -71,7 +71,7 @@ target_precompile_headers(ReturnOfModding PRIVATE "${SRC_DIR}/common.hpp")
 target_link_libraries(ReturnOfModding PRIVATE ReturnOfModdingBase)
 
 # Warnings as errors (disabled for MinGW cross-compile)
-if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+if (NOT (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang"))
     set_property(TARGET ReturnOfModding PROPERTY COMPILE_WARNING_AS_ERROR ON)
 endif()
 
