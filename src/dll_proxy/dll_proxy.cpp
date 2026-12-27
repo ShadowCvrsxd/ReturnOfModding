@@ -88,4 +88,24 @@ namespace big
 	{
 		return forward_version_call(GetFileVersionInfoW)(lptstrFilename, dwHandle, dwLen, lpData);
 	}
+
+	EXTERN_C DWORD WINAPI VerLanguageNameA(DWORD wLang, LPSTR szLang, DWORD cchLang)
+	{
+		return forward_version_call(VerLanguageNameA)(wLang, szLang, cchLang);
+	}
+
+	EXTERN_C DWORD WINAPI VerLanguageNameW(DWORD wLang, LPWSTR szLang, DWORD cchLang)
+	{
+		return forward_version_call(VerLanguageNameW)(wLang, szLang, cchLang);
+	}
+
+	EXTERN_C BOOL WINAPI VerQueryValueA(LPCVOID pBlock, LPCSTR lpSubBlock, LPVOID* lplpBuffer, PUINT puLen)
+	{
+		return forward_version_call(VerQueryValueA)(pBlock, lpSubBlock, lplpBuffer, puLen);
+	}
+
+	EXTERN_C BOOL WINAPI VerQueryValueW(LPCVOID pBlock, LPCWSTR lpSubBlock, LPVOID* lplpBuffer, PUINT puLen)
+	{
+		return forward_version_call(VerQueryValueW)(pBlock, lpSubBlock, lplpBuffer, puLen);
+	}
 } // namespace big
