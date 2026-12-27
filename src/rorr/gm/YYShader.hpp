@@ -260,7 +260,6 @@ struct YYShaderDataHeader
 
 	char *shader_data;
 
-	YYShaderVarType D3DtoGMLvarType(_D3D_SHADER_VARIABLE_TYPE t);
 	std::vector<char> convertToRaw();
 
 	YYShaderDataHeader(void *blob, void *reflection);

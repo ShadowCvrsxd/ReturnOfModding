@@ -212,35 +212,20 @@ namespace gm
 
 	inline void safe_builtin_function_call(gm::TRoutine func, RValue* res, CInstance* self, CInstance* other, RValue* args, size_t arg_count)
 	{
-		__try
-		{
-			func(res, self, other, arg_count, args);
-		}
-		__except (triple_exception_handler(GetExceptionInformation()), EXCEPTION_EXECUTE_HANDLER)
-		{
-		}
+		// __try/__except MSVC SEH not available under Clang/MinGW cross-compile
+		func(res, self, other, arg_count, args);
 	}
 
 	inline void safe_script_function_call(PFUNC_YYGMLScript func, CInstance* self, CInstance* other, RValue* result, int arg_count, RValue** args)
 	{
-		__try
-		{
-			func(self, other, result, arg_count, args);
-		}
-		__except (triple_exception_handler(GetExceptionInformation()), EXCEPTION_EXECUTE_HANDLER)
-		{
-		}
+		// __try/__except MSVC SEH not available under Clang/MinGW cross-compile
+		func(self, other, result, arg_count, args);
 	}
 
 	inline void safe_object_function_call(PFUNC_YYGML func, CInstance* self, CInstance* other)
 	{
-		__try
-		{
-			func(self, other);
-		}
-		__except (triple_exception_handler(GetExceptionInformation()), EXCEPTION_EXECUTE_HANDLER)
-		{
-		}
+		// __try/__except MSVC SEH not available under Clang/MinGW cross-compile
+		func(self, other);
 	}
 
 	inline RValue call(std::string_view name, CInstance* self, CInstance* other, RValue* args = nullptr, size_t arg_count = 0)

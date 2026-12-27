@@ -9,15 +9,8 @@ namespace gm
 
 	inline void log_stacktrace_and_abort()
 	{
-		__try
-		{
-			*(int*)0 = 0;
-		}
-		__except (big::big_exception_handler(GetExceptionInformation()), EXCEPTION_EXECUTE_HANDLER)
-		{
-			Logger::FlushQueue();
-			big::debug::wait_until_debugger();
-		}
+		// __try/__except MSVC SEH not available under Clang/MinGW cross-compile
+		*(int*)0 = 0;
 	}
 
 	inline void hook_debug_console_output(void* this_, const char* fmt, ...)

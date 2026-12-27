@@ -117,12 +117,12 @@ struct CHashMap
 
 	static unsigned int CalculateHash(void* val)
 	{
-		return ((signed int)val >> 8) + 1;
+		return (signed int)((uintptr_t)val >> 8) + 1;
 	}
 
 	static unsigned int CalculateHash(YYObjectBase* val)
 	{
-		return 7 * ((signed int)val >> 6) + 1;
+		return 7 * (signed int)((uintptr_t)val >> 6) + 1;
 	}
 
 	static unsigned int CalculateHash(const char* val, size_t Len)

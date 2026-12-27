@@ -116,26 +116,16 @@ end)
 
 			if (call_orig_if_true)
 			{
-				__try
-				{
-					no_error = big::g_hooking->get_original<hook_Code_Execute>()(self, other, code, result, flags);
-				}
-				__except (triple_exception_handler(GetExceptionInformation()), EXCEPTION_EXECUTE_HANDLER)
-				{
-				}
+				// __try/__except MSVC SEH not available under Clang/MinGW cross-compile
+				no_error = big::g_hooking->get_original<hook_Code_Execute>()(self, other, code, result, flags);
 			}
 
 			big::lua_manager_extension::post_code_execute(self, other, code, result, flags);
 		}
 		else
 		{
-			__try
-			{
-				no_error = big::g_hooking->get_original<hook_Code_Execute>()(self, other, code, result, flags);
-			}
-			__except (double_exception_handler(GetExceptionInformation()), EXCEPTION_EXECUTE_HANDLER)
-			{
-			}
+			// __try/__except MSVC SEH not available under Clang/MinGW cross-compile
+			no_error = big::g_hooking->get_original<hook_Code_Execute>()(self, other, code, result, flags);
 		}
 
 		if (!g_is_gml_safe_to_init && big::string::starts_with("gml_Object_oInit_Alarm_", code->name))

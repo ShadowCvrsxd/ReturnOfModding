@@ -30,28 +30,6 @@ YYShaderInputLayout::~YYShaderInputLayout()
 {
 }
 
-YYShaderVarType YYShaderDataHeader::D3DtoGMLvarType(_D3D_SHADER_VARIABLE_TYPE t)
-{
-	switch (t)
-	{
-	case D3D_SVT_VOID:
-	case D3D_SVT_BOOL:
-	case D3D_SVT_INT:  return (YYShaderVarType)t;
-
-	case D3D_SVT_FLOAT: return YYShaderVarType::Float;
-
-	case D3D_SVT_UINT: return YYShaderVarType::Uint;
-
-	case D3D_SVT_DOUBLE:
-		return YYShaderVarType::Double;
-
-		// Is it min8int? if so, then it's won't be avaliable in GM
-	case D3D_SVT_UINT8: return YYShaderVarType::Byte;
-
-	default: return YYShaderVarType::Void;
-	}
-}
-
 YYShaderDataHeader::YYShaderDataHeader(void *blob, void *reflection)
 {
 	(void)blob;
