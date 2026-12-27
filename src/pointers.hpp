@@ -11,24 +11,27 @@ namespace big
 	class pointers
 	{
 	private:
-		template<cstxpr_str batch_name, auto batch_hash, size_t offset_of_cache_begin_field, size_t offset_of_cache_end_field, memory::batch batch>
-		void write_to_cache_or_read_from_cache(cache_file& cache_file, const memory::module& mem_region)
+		template<size_t offset_of_cache_begin_field, size_t offset_of_cache_end_field, size_t N>
+		void write_to_cache_or_read_from_cache(const cstxpr_str& batch_name, uint32_t batch_hash, memory::batch<N> batch, cache_file& cache_file, const memory::module& mem_region)
 		{
-			static_assert(batch_hash > 0);
+			if (batch_hash == 0)
+			{
+				LOG(ERROR) << "Batch hash is zero for " << batch_name.str;
+			}
 
-			constexpr size_t field_count = (offset_of_cache_end_field - offset_of_cache_begin_field) / sizeof(void*);
-			constexpr auto cache_version = batch_hash + field_count;
+			const size_t field_count = (offset_of_cache_end_field - offset_of_cache_begin_field) / sizeof(void*);
+			const auto cache_version = static_cast<uint64_t>(batch_hash) + field_count;
 
 			cache_file.set_cache_version(cache_version);
 
 			const uintptr_t pointer_to_cacheable_data_start = reinterpret_cast<uintptr_t>(this) + offset_of_cache_begin_field;
 
-			if (!is_pointers_cache_up_to_date<batch_name>(cache_file, mem_region))
+			if (!is_pointers_cache_up_to_date(batch_name, cache_file, mem_region))
 			{
-				run_batch<batch_name>(batch, mem_region);
+				run_batch(batch_name, batch, mem_region);
 
 				const uintptr_t pointer_to_cacheable_data_end = reinterpret_cast<uintptr_t>(this) + offset_of_cache_end_field;
-				write_pointers_to_cache<batch_name, offset_of_cache_begin_field, offset_of_cache_end_field>(cache_file, pointer_to_cacheable_data_start, pointer_to_cacheable_data_end, mem_region);
+				write_pointers_to_cache(batch_name, offset_of_cache_begin_field, offset_of_cache_end_field, cache_file, pointer_to_cacheable_data_start, pointer_to_cacheable_data_end, mem_region);
 			}
 			else
 			{
@@ -40,10 +43,9 @@ namespace big
 
 		void load_pointers_from_cache(const cache_file& cache_file, const uintptr_t pointer_to_cacheable_data_start, const memory::module& mem_region);
 
-		template<cstxpr_str batch_name, size_t offset_of_cache_begin_field, size_t offset_of_cache_end_field>
-		void write_pointers_to_cache(cache_file& cache_file, const uintptr_t pointer_to_cacheable_data_start, const uintptr_t pointer_to_cacheable_data_end, const memory::module& mem_region)
+		void write_pointers_to_cache(const cstxpr_str& batch_name, size_t offset_of_cache_begin_field, size_t offset_of_cache_end_field, cache_file& cache_file, const uintptr_t pointer_to_cacheable_data_start, const uintptr_t pointer_to_cacheable_data_end, const memory::module& mem_region)
 		{
-			constexpr size_t data_size = offset_of_cache_end_field - offset_of_cache_begin_field;
+			const size_t data_size = offset_of_cache_end_field - offset_of_cache_begin_field;
 
 			cache_data cache_data_ptr = std::make_unique<uint8_t[]>(data_size);
 
@@ -79,8 +81,7 @@ namespace big
 			cache_file.write();
 		}
 
-		template<cstxpr_str batch_name>
-		bool is_pointers_cache_up_to_date(cache_file& cache_file, const memory::module& mem_region)
+		bool is_pointers_cache_up_to_date(const cstxpr_str& batch_name, cache_file& cache_file, const memory::module& mem_region)
 		{
 			cache_file.load();
 
@@ -94,10 +95,10 @@ namespace big
 			return false;
 		}
 
-		static constexpr auto get_rorr_batch();
+		static auto get_rorr_batch();
 
-		template<cstxpr_str batch_name, size_t N>
-		void run_batch(const memory::batch<N>& batch, const memory::module& mem_region)
+		template<size_t N>
+		void run_batch(const cstxpr_str& batch_name, const memory::batch<N>& batch, const memory::module& mem_region)
 		{
 			if (!memory::batch_runner::run_sync(batch, mem_region))
 			{
