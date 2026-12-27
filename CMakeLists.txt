@@ -120,3 +120,4 @@ if (MSVC)
 endif()
 
 set_target_properties(ReturnOfModding PROPERTIES OUTPUT_NAME "version")
+set_target_properties(ReturnOfModding PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/stage")

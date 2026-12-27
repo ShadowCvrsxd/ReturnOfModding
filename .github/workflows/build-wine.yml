@@ -48,11 +48,6 @@ jobs:
         run: |
           cmake --build build --config Release --target ReturnOfModding -j2
 
-      - name: Stage version.dll artifact
-        run: |
-          mkdir -p build/stage
-          find build -name "version.dll" -type f -exec cp {} build/stage/version.dll \;
-
       - name: Upload version.dll artifact
         uses: actions/upload-artifact@v4
         with:
