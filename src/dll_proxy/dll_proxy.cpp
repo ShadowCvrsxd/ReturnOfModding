@@ -13,19 +13,28 @@ namespace big
 		if (dll_proxies[index] == nullptr)
 		{
 			BOOL wow64 = FALSE;
-			WCHAR path[MAX_PATH];
+			WCHAR path[MAX_PATH * 2]{};
 
+			DWORD sys_dir_len = 0;
 			if (IsWow64Process(GetCurrentProcess(), &wow64) && wow64)
 			{
-				GetSystemWow64DirectoryW(path, MAX_PATH);
+				sys_dir_len = GetSystemWow64DirectoryW(path, MAX_PATH * 2);
 			}
 			else
 			{
-				GetSystemDirectoryW(path, MAX_PATH);
+				sys_dir_len = GetSystemDirectoryW(path, MAX_PATH * 2);
 			}
 
-			lstrcatW(path, L"\\");
+			if (sys_dir_len == 0 || sys_dir_len >= MAX_PATH * 2 - 16)
+			{
+				OutputDebugStringW(L"dll_proxy: system directory path too long or empty\n");
+				return nullptr;
+			}
+
+			path[sys_dir_len] = L'\\';
+			path[sys_dir_len + 1] = L'\0';
 			lstrcatW(path, dll_proxy_names[index]);
+
 			dll_proxies[index] = LoadLibraryExW(path, nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
 			if (dll_proxies[index] == nullptr)
 			{
