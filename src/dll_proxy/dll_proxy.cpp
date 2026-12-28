@@ -29,8 +29,8 @@ namespace big
 			dll_proxies[index] = LoadLibraryExW(path, nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
 			if (dll_proxies[index] == nullptr)
 			{
-				OutputDebugStringA(("dll_proxy: failed to load " + std::string(dll_proxy_names[index]) +
-					", error: " + std::to_string(GetLastError()) + "\n").c_str());
+				OutputDebugStringW((L"dll_proxy: failed to load " + std::wstring(dll_proxy_names[index]) +
+					L", error: " + std::to_wstring(GetLastError()) + L"\n").c_str());
 				return nullptr;
 			}
 		}
