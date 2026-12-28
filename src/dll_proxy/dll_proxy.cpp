@@ -1,10 +1,11 @@
 #include "dll_proxy.hpp"
+#include <string>
 
 namespace big
 {
 	static HMODULE dll_proxies[MODULE_MAX]{};
 	static LPCWSTR dll_proxy_names[MODULE_MAX]{
-	    L"version.dll",
+	    L"version_orig.dll",
 	};
 
 	static FARPROC get_function(dll_proxy index, const char* name)
@@ -26,6 +27,17 @@ namespace big
 			lstrcatW(path, L"\\");
 			lstrcatW(path, dll_proxy_names[index]);
 			dll_proxies[index] = LoadLibraryExW(path, nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+			if (dll_proxies[index] == nullptr)
+			{
+				OutputDebugStringA(("dll_proxy: failed to load " + std::string(dll_proxy_names[index]) +
+					", error: " + std::to_string(GetLastError()) + "\n").c_str());
+				return nullptr;
+			}
+		}
+
+		if (dll_proxies[index] == nullptr)
+		{
+			return nullptr;
 		}
 
 		return GetProcAddress(dll_proxies[index], name);
