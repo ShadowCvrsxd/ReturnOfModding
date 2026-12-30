@@ -69,6 +69,39 @@ namespace big
 	inline std::atomic_bool g_abort{false};
 	inline std::atomic_bool g_running{false};
 
+	inline bool env_enabled(const char* name)
+	{
+		const auto* v = std::getenv(name);
+		return v && v[0] && v[0] != '0';
+	}
+
+	inline bool env_hook_disabled(const char* name)
+	{
+		const auto* v = std::getenv("ROM_DISABLE_HOOK");
+		if (!v)
+		{
+			return false;
+		}
+		const std::string_view list(v);
+		const std::string_view needle(name);
+		size_t pos = 0;
+		while (pos < list.size())
+		{
+			const auto end = list.find_first_of(",; ", pos);
+			const auto tok = list.substr(pos, end == std::string_view::npos ? end : end - pos);
+			if (tok == needle)
+			{
+				return true;
+			}
+			if (end == std::string_view::npos)
+			{
+				break;
+			}
+			pos = list.find_first_not_of(",; ", end);
+		}
+		return false;
+	}
+
 	inline constexpr auto g_target_window_class_name = "YYGameMakerYY";
 } // namespace big
 

@@ -40,7 +40,14 @@ namespace gm
 		                                                 });
 		sol::state_view sol_state_view(L);
 		big::lua_manager_extension::init_lua_base(sol_state_view);
-		lua_manager_instance->init<big::lua_module_ext>(true);
+		if (big::env_enabled("ROM_DISABLE_PLUGINS"))
+		{
+			lua_manager_instance->init_lua_state();
+		}
+		else
+		{
+			lua_manager_instance->init<big::lua_module_ext>(true);
+		}
 		LOG(INFO) << "Lua manager initialized.";
 
 		if (big::g_abort)
@@ -132,9 +139,16 @@ end)
 		{
 			g_is_gml_safe_to_init = true;
 
-			init_lua_manager();
+			if (big::env_enabled("ROM_DISABLE_LUA"))
+			{
+				big::g_running = true;
+			}
+			else
+			{
+				init_lua_manager();
 
-			rom_in_game_ui();
+				rom_in_game_ui();
+			}
 		}
 
 		g_last_code_execute = nullptr;

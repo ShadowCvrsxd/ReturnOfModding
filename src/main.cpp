@@ -105,16 +105,27 @@ BOOL APIENTRY DllMain(HMODULE hmod, DWORD reason, PVOID)
 		auto byte_patch_manager_instance = new byte_patch_manager();
 		LOG(INFO) << "Byte Patch Manager initialized.";
 
-		rorr::init_hooks();
+		LOG(INFO) << "ROM_DISABLE_HOOKS=" << env_enabled("ROM_DISABLE_HOOKS")
+		          << " ROM_DISABLE_LUA=" << env_enabled("ROM_DISABLE_LUA")
+		          << " ROM_DISABLE_PLUGINS=" << env_enabled("ROM_DISABLE_PLUGINS")
+		          << " ROM_DISABLE_HOOK=" << (std::getenv("ROM_DISABLE_HOOK") ? std::getenv("ROM_DISABLE_HOOK") : "");
+		if (!env_enabled("ROM_DISABLE_HOOKS"))
+		{
+			rorr::init_hooks();
 
-		// Purposely leak it, we are not unloading this module in any case.
-		auto hooking_instance = new hooking();
-		LOG(INFO) << "Hooking initialized.";
+			// Purposely leak it, we are not unloading this module in any case.
+			auto hooking_instance = new hooking();
+			LOG(INFO) << "Hooking initialized.";
 
-		hotkey::init_hotkeys();
+			hotkey::init_hotkeys();
 
-		g_hooking->enable();
-		LOG(INFO) << "Hooking enabled.";
+			g_hooking->enable();
+			LOG(INFO) << "Hooking enabled.";
+		}
+		else
+		{
+			g_running = true;
+		}
 
 		DisableThreadLibraryCalls(hmod);
 		g_hmodule     = hmod;

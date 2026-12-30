@@ -9,26 +9,24 @@
 
 namespace big::rorr
 {
+#define ROM_ADD_HOOK(NAME, FN, PTR)                                                                       \
+	if (!big::env_hook_disabled(NAME))                                                                      \
+		hooking::detour_hook_helper::add<&gm::FN>(NAME, reinterpret_cast<void*>(PTR))
+
 	inline void init_hooks()
 	{
-		hooking::detour_hook_helper::add<&gm::hook_debug_console_output>("DCO", reinterpret_cast<void*>(g_pointers->m_rorr.m_debug_console_output));
-
-		hooking::detour_hook_helper::add<&gm::hook_Code_Execute>("CE", reinterpret_cast<void*>(g_pointers->m_rorr.m_code_execute));
-		
-		hooking::detour_hook_helper::add<&gm::hook_ObjectEventPerform>("OEP", reinterpret_cast<void*>(g_pointers->m_rorr.m_object_event_perform));
-
-		hooking::detour_hook_helper::add<&gm::hook_CInstance_ctor>("CIC", reinterpret_cast<void*>(g_pointers->m_rorr.m_cinstance_ctor));
-		hooking::detour_hook_helper::add<&gm::hook_CInstance_dctor>("CID", reinterpret_cast<void*>(g_pointers->m_rorr.m_cinstance_dctor));
-
-		hooking::detour_hook_helper::add<&gm::hook_CObjectGM_AddInstance>("COGMAI", reinterpret_cast<void*>(g_pointers->m_rorr.m_cobjectgm_add_instance));
-		hooking::detour_hook_helper::add<&gm::hook_CObjectGM_RemoveInstance>("COGMRI", reinterpret_cast<void*>(g_pointers->m_rorr.m_cobjectgm_remove_instance));
-
-		hooking::detour_hook_helper::add<&gm::hook_IO_UpdateM>("IOUM", reinterpret_cast<void*>(g_pointers->m_rorr.m_io_update_m));
-
-		hooking::detour_hook_helper::add<&gm::hook_GetSaveFileName>("GSFN", reinterpret_cast<void*>(g_pointers->m_rorr.m_get_save_file_name));
-
-		hooking::detour_hook_helper::add<&gm::hook_save_file_serialize>("SFS", reinterpret_cast<void*>(g_pointers->m_rorr.m_save_file_serialize));
-		hooking::detour_hook_helper::add<&gm::hook_save_file_deserialize>("SFD", reinterpret_cast<void*>(g_pointers->m_rorr.m_save_file_deserialize));
-		hooking::detour_hook_helper::add<&gm::hook_json_parse>("JP", reinterpret_cast<void*>(g_pointers->m_rorr.m_json_parse));
+		ROM_ADD_HOOK("DCO", hook_debug_console_output, g_pointers->m_rorr.m_debug_console_output);
+		ROM_ADD_HOOK("CE", hook_Code_Execute, g_pointers->m_rorr.m_code_execute);
+		ROM_ADD_HOOK("OEP", hook_ObjectEventPerform, g_pointers->m_rorr.m_object_event_perform);
+		ROM_ADD_HOOK("CIC", hook_CInstance_ctor, g_pointers->m_rorr.m_cinstance_ctor);
+		ROM_ADD_HOOK("CID", hook_CInstance_dctor, g_pointers->m_rorr.m_cinstance_dctor);
+		ROM_ADD_HOOK("COGMAI", hook_CObjectGM_AddInstance, g_pointers->m_rorr.m_cobjectgm_add_instance);
+		ROM_ADD_HOOK("COGMRI", hook_CObjectGM_RemoveInstance, g_pointers->m_rorr.m_cobjectgm_remove_instance);
+		ROM_ADD_HOOK("IOUM", hook_IO_UpdateM, g_pointers->m_rorr.m_io_update_m);
+		ROM_ADD_HOOK("GSFN", hook_GetSaveFileName, g_pointers->m_rorr.m_get_save_file_name);
+		ROM_ADD_HOOK("SFS", hook_save_file_serialize, g_pointers->m_rorr.m_save_file_serialize);
+		ROM_ADD_HOOK("SFD", hook_save_file_deserialize, g_pointers->m_rorr.m_save_file_deserialize);
+		ROM_ADD_HOOK("JP", hook_json_parse, g_pointers->m_rorr.m_json_parse);
 	}
+#undef ROM_ADD_HOOK
 } // namespace big::rorr

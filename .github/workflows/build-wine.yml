@@ -2,7 +2,7 @@ name: Build version.dll for WineD3D/OpenGL
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, debug-crash ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
@@ -52,5 +52,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: version-dll
-          path: build/**/*.dll
+          path: |
+            build/**/*.dll
+            build/**/*.map
           retention-days: 30

@@ -11,6 +11,9 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -I/usr/x86_64-w64-mingw32/include")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -I/usr/x86_64-w64-mingw32/include -fpermissive")
 endif()
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    add_compile_options(-g -fno-omit-frame-pointer)
+endif()
 
 # Fetch modules
 message("\nFetching modules")
@@ -69,6 +72,9 @@ target_include_directories(ReturnOfModding PRIVATE
 target_precompile_headers(ReturnOfModding PRIVATE "${SRC_DIR}/common.hpp")
 
 target_link_libraries(ReturnOfModding PRIVATE ReturnOfModdingBase)
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    target_link_options(ReturnOfModding PRIVATE "-Wl,-Map=${CMAKE_BINARY_DIR}/version.map")
+endif()
 
 # Warnings as errors (disabled for MinGW cross-compile)
 if (NOT (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang"))
