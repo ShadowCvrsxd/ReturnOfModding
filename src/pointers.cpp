@@ -201,6 +201,10 @@ namespace big
 		// - iterate each cacheable field of the pointers instance
 		// - add the base module address to the current offset retrieved from the cache
 		// - assign that ptr to the pointers field
+		// - fields whose offset is 0 (signature not found) or that fall outside the module
+		//   stay null, so hook registration guards skip them instead of detouring garbage
+		m_rorr = rorr_pointers{};
+
 		uintptr_t* cache_data = reinterpret_cast<uintptr_t*>(cache_file.data());
 
 		const size_t field_count_from_cache = cache_file.data_size() / sizeof(uintptr_t);
