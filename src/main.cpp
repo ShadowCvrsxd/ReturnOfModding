@@ -95,7 +95,7 @@ BOOL APIENTRY DllMain(HMODULE hmod, DWORD reason, PVOID)
 		LOG(INFO) << "Thread pool initialized.";
 
 		// Purposely leak it, we are not unloading this module in any case.
-		auto pointers_instance = new pointers();
+		auto pointers_instance = new pointers{};
 		LOG(INFO) << "Pointers initialized.";
 
 		LOG(INFO) << "GameMaker Major Version: " << *g_pointers->m_rorr.m_gamemaker_version_major << " (Found at offset "

@@ -212,7 +212,11 @@ namespace big
 			uintptr_t offset = cache_data[i];
 			uintptr_t ptr    = offset + mem_region.begin().as<uintptr_t>();
 
-			if (mem_region.contains(memory::handle(ptr)))
+			if (offset == 0)
+			{
+				LOG(WARNING) << "Skipping zero offset from pointers cache for field " << i;
+			}
+			else if (mem_region.contains(memory::handle(ptr)))
 			{
 				*field_ptr = ptr;
 			}
