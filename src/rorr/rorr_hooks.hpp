@@ -9,9 +9,18 @@
 
 namespace big::rorr
 {
-#define ROM_ADD_HOOK(NAME, FN, PTR)                                                                       \
-	if (!big::env_hook_disabled(NAME))                                                                      \
-		hooking::detour_hook_helper::add<&gm::FN>(NAME, reinterpret_cast<void*>(PTR))
+#define ROM_ADD_HOOK(NAME, FN, PTR)                                                                                    \
+	if (!big::env_hook_disabled(NAME))                                                                                   \
+	{                                                                                                                  \
+		if (const auto target = reinterpret_cast<void*>(PTR))                                                            \
+		{                                                                                                              \
+			hooking::detour_hook_helper::add<&gm::FN>(NAME, target);                                                  \
+		}                                                                                                              \
+		else                                                                                                           \
+		{                                                                                                              \
+			LOG(WARNING) << "Skipping hook '" << NAME << "': target pointer is null.";                              \
+		}                                                                                                              \
+	}
 
 	inline void init_hooks()
 	{
