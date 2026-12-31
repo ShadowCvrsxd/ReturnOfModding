@@ -119,6 +119,15 @@ end)
 		bool no_error = true;
 		if (big::g_lua_manager)
 		{
+			// Rebuild script hook cache every frame.
+			// gui::dx_on_tick (src/gui/) is excluded from the MinGW CMake build,
+			// so process_callback_cache() never runs there and script hooks registered
+			// via gm.post_script_hook/gm.pre_script_hook would never be activated.
+			// hook_Code_Execute runs in the game thread every frame, so call it here.
+			// process_callback_cache() is thread-safe (std::lock_guard on m_module_lock)
+			// and cheap on repeated calls (rebuild flag is cleared after each rebuild).
+			big::lua_manager_extension::process_callback_cache();
+
 			const auto call_orig_if_true = big::lua_manager_extension::pre_code_execute(self, other, code, result, flags);
 
 			if (call_orig_if_true)
