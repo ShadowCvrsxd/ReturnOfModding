@@ -119,24 +119,44 @@ end)
 		bool no_error = true;
 		if (big::g_lua_manager)
 		{
-			// Rebuild script hook cache every frame.
-			// gui::dx_on_tick (src/gui/) is excluded from the MinGW CMake build,
-			// so process_callback_cache() never runs there and script hooks registered
-			// via gm.post_script_hook/gm.pre_script_hook would never be activated.
-			// hook_Code_Execute runs in the game thread every frame, so call it here.
-			// process_callback_cache() is thread-safe (std::lock_guard on m_module_lock)
-			// and cheap on repeated calls (rebuild flag is cleared after each rebuild).
-			big::lua_manager_extension::process_callback_cache();
-
-			const auto call_orig_if_true = big::lua_manager_extension::pre_code_execute(self, other, code, result, flags);
-
-			if (call_orig_if_true)
+			// Skip all Lua callbacks until GML is safe to init. During early
+			// load the game objects aren't initialized yet and callbacks that
+			// touch them would NULL-deref and crash the process (observed after
+			// Proton cachyos slr update).
+			if (g_is_gml_safe_to_init)
 			{
-				// __try/__except MSVC SEH not available under Clang/MinGW cross-compile
+				try
+				{
+					// Rebuild script hook cache every frame.
+					// gui::dx_on_tick (src/gui/) is excluded from the MinGW CMake build,
+					// so process_callback_cache() never runs there and script hooks registered
+					// via gm.post_script_hook/gm.pre_script_hook would never be activated.
+					// hook_Code_Execute runs in the game thread every frame, so call it here.
+					// process_callback_cache() is thread-safe (std::lock_guard on m_module_lock)
+					// and cheap on repeated calls (rebuild flag is cleared after each rebuild).
+					big::lua_manager_extension::process_callback_cache();
+
+					const auto call_orig_if_true = big::lua_manager_extension::pre_code_execute(self, other, code, result, flags);
+
+					if (call_orig_if_true)
+					{
+						// __try/__except MSVC SEH not available under Clang/MinGW cross-compile
+						no_error = big::g_hooking->get_original<hook_Code_Execute>()(self, other, code, result, flags);
+					}
+
+					big::lua_manager_extension::post_code_execute(self, other, code, result, flags);
+				}
+				catch (...)
+				{
+					// Never let a Lua callback exception propagate through the hook.
+					no_error = big::g_hooking->get_original<hook_Code_Execute>()(self, other, code, result, flags);
+				}
+			}
+			else
+			{
+				// GML not ready yet — run the original function untouched.
 				no_error = big::g_hooking->get_original<hook_Code_Execute>()(self, other, code, result, flags);
 			}
-
-			big::lua_manager_extension::post_code_execute(self, other, code, result, flags);
 		}
 		else
 		{
